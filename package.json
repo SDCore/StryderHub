@@ -17,9 +17,9 @@
 	},
 	"homepage": "https://github.com/SDCore/StryderHub#readme",
 	"dependencies": {
-		"axios": "^1.20.0",
+		"axios": "^1.23.0",
 		"chalk": "4.1.2",
-		"discord.js": "^14.27.0",
+		"discord.js": "^14.29.0",
 		"luxon": "^3.7.2"
 	},
 	"private": true,
