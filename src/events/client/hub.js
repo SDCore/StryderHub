@@ -4,7 +4,20 @@ const { DateTime } = require('luxon');
 const dbConnection = require('../../database.js');
 const { version } = require('../../../package.json');
 const { emoteFile, checkUnits, forecastDay, conditionText, updateTypeText, currentConditionEmote } = require('../../utils.js');
-const { ButtonStyle, MessageFlags, ButtonBuilder, ActionRowBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorSpacingSize } = require('discord.js');
+const {
+	ButtonStyle,
+	MessageFlags,
+	ButtonBuilder,
+	ComponentType,
+	SectionBuilder,
+	ActionRowBuilder,
+	ContainerBuilder,
+	TextDisplayBuilder,
+	CollapsibleBuilder,
+	OverflowMenuBuilder,
+	SeparatorSpacingSize,
+	OverflowMenuGroupBuilder,
+} = require('discord.js');
 
 const importantDates = require(`../../data/dates.json`);
 const emotes = require(`../../data/${emoteFile(Bun.env.DEBUG)}Emotes.json`);
@@ -73,6 +86,20 @@ module.exports = {
 							}, with gusts up to ${Math.floor(weatherData.currently.windGust)} ${checkUnits(getSettings.units).wind}`,
 						);
 
+						const overflowMenu = new OverflowMenuBuilder().addGroups(
+							new OverflowMenuGroupBuilder().setLabel('Location').addComponents(
+								item => item.setCustomId('set_weather_home').setLabel('Home'),
+								item => item.setCustomId('set_weather_work').setLabel('Work'),
+								item => item.setCustomId('set_weather_chicago').setLabel('Chicago'),
+								item => item.setCustomId('set_weather_toast').setLabel('Toast'),
+								item => item.setCustomId('set_weather_bestie').setLabel('Bestie'),
+							),
+
+							new OverflowMenuGroupBuilder().setLabel('Units').addComponents(item => item.setCustomId('toggle_units').setLabel('Toggle Units')),
+						);
+
+						const headerSection = new SectionBuilder().addTextDisplayComponents(headerText).setOverflowMenuAccessory(overflowMenu);
+
 						const currentText = new TextDisplayBuilder().setContent(
 							`### Current Temperature: ${weatherData.currently.temperature.toFixed(1)}°${checkUnits(getSettings.units).temperature}\n-# 🌡️ Feels Like: ${weatherData.currently.apparentTemperature.toFixed(
 								1,
@@ -85,20 +112,31 @@ module.exports = {
 							} Sunrise: <t:${todaySunriseTime}:t> [<t:${todaySunriseTime}:R>]\n-# ${emotes.sunset} Sunset: <t:${todaySunsetTime}:t> [<t:${todaySunsetTime}:R>]`,
 						);
 
-						hubContainer.addTextDisplayComponents(headerText);
+						hubContainer.addSectionComponents(headerSection);
 
 						hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
 
 						hubContainer.addTextDisplayComponents(currentText);
 
 						if (getSettings && getSettings.showforecast) {
-							const forecastText = new TextDisplayBuilder().setContent(
-								`## 3-Day Forecast\n${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}`,
-							);
-
 							hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
 
-							hubContainer.addTextDisplayComponents(forecastText);
+							const forecastDataCollapsible = new CollapsibleBuilder({
+								items: [
+									{
+										label: '3-Day Forecast',
+										description: 'Extended Hyperlocal Outlook',
+										components: [
+											{
+												type: ComponentType.TextDisplay,
+												content: `${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}`,
+											},
+										],
+									},
+								],
+							});
+
+							hubContainer.addCollapsibleComponents(forecastDataCollapsible);
 
 							var forecastButtonEmote = emotes.buttonOn;
 						} else {
@@ -111,17 +149,22 @@ module.exports = {
 							const unixTime = Math.floor(Date.now() / 1000);
 							const resetTime = Math.floor(parseInt(apiData['ratelimit-reset']) + unixTime);
 
-							hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
+							const botDataCollapsible = new CollapsibleBuilder({
+								items: [
+									{
+										label: 'Service Data',
+										description: 'Bot Data & Weather API Usage',
+										components: [
+											{
+												type: ComponentType.TextDisplay,
+												content: `${emotes.listArrow} Current Usage: ${usage.toLocaleString()}/${parseInt(apiData['ratelimit-limit']).toLocaleString()} (${usagePercent}%)\n${emotes.listArrow} Usage Resets <t:${resetTime}:R>\n${emotes.listArrow} Bot Uptime: <t:${Math.floor(process.uptime() + unixTime)}:R>`,
+											},
+										],
+									},
+								],
+							});
 
-							const apiText = new TextDisplayBuilder().setContent(
-								[
-									`## Bot & Weather API Data`,
-									`${emotes.listArrow} Current Usage: ${usage.toLocaleString()}/${parseInt(apiData['ratelimit-limit']).toLocaleString()} (${usagePercent}%)`,
-									`${emotes.listArrow} Usage Resets <t:${resetTime}:R>\n${emotes.listArrow} Bot Uptime: <t:${Math.floor(process.uptime() + unixTime)}:R>`,
-								].join('\n'),
-							);
-
-							hubContainer.addTextDisplayComponents(apiText);
+							hubContainer.addCollapsibleComponents(botDataCollapsible);
 
 							var apiDataButtonEmote = emotes.buttonOn;
 						} else {
@@ -171,7 +214,7 @@ module.exports = {
 						// const startShiftButton = new ButtonBuilder().setCustomId('startShift').setLabel('+').setStyle(ButtonStyle.Success).setDisabled(true);
 						// const endShiftButton = new ButtonBuilder().setCustomId('endShift').setLabel('-').setStyle(ButtonStyle.Danger).setDisabled(true);
 
-						const buttonRow = new ActionRowBuilder().addComponents(toggleForecastButton, toggleAPIDataButton, toggleAlertsButton, settingsButton);
+						const buttonRow = new ActionRowBuilder().addComponents(toggleAlertsButton);
 
 						const guild = client.guilds.cache.get(Bun.env.SERVER_ID);
 						const channel = guild.channels.cache.get(Bun.env.CHANNEL_ID);
@@ -264,7 +307,7 @@ module.exports = {
 
 					updateHubData();
 
-					console.log(chalk.blue(`${chalk.bold('[MODAL]')} Location Updated`));
+					console.log(chalk.blue(`${chalk.bold('[WEATHER]')} Location Updated`));
 				}
 
 				if (getSettings.units !== getSettings.units_update) {
