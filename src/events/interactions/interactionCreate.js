@@ -1,4 +1,5 @@
 const chalk = require('chalk');
+const { DateTime } = require('luxon');
 const dbConnection = require('../../database.js');
 const { ModalBuilder, MessageFlags, LabelBuilder, InteractionType, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } = require('discord.js');
 
@@ -17,6 +18,46 @@ module.exports = {
 			} catch (error) {
 				console.log(chalk.red(`${chalk.bold('[COMMAND]')} ${error}`));
 			}
+		}
+
+		if (interaction.customId == 'set_weather_home') {
+			await dbConnection`UPDATE hub_settings SET location = 'home', update_type = 'location', last_updated = ${Math.floor(DateTime.now().toSeconds())} WHERE guild_id = ${Bun.env.SERVER_ID}`;
+
+			interaction.deferUpdate();
+		}
+
+		if (interaction.customId == 'set_weather_work') {
+			await dbConnection`UPDATE hub_settings SET location = 'work', update_type = 'location', last_updated = ${Math.floor(DateTime.now().toSeconds())} WHERE guild_id = ${Bun.env.SERVER_ID}`;
+
+			interaction.deferUpdate();
+		}
+
+		if (interaction.customId == 'set_weather_chicago') {
+			await dbConnection`UPDATE hub_settings SET location = 'chicago', update_type = 'location', last_updated = ${Math.floor(DateTime.now().toSeconds())} WHERE guild_id = ${Bun.env.SERVER_ID}`;
+
+			interaction.deferUpdate();
+		}
+
+		if (interaction.customId == 'set_weather_toast') {
+			await dbConnection`UPDATE hub_settings SET location = 'toast'`;
+
+			interaction.deferUpdate();
+		}
+
+		if (interaction.customId == 'set_weather_bestie') {
+			await dbConnection`UPDATE hub_settings SET location = 'new_york', update_type = 'location', last_updated = ${Math.floor(DateTime.now().toSeconds())} WHERE guild_id = ${Bun.env.SERVER_ID}`;
+
+			interaction.deferUpdate();
+		}
+
+		if (interaction.customId == 'toggle_units') {
+			const getSettings = await dbConnection`SELECT * FROM hub_settings WHERE guild_id = ${Bun.env.SERVER_ID}`.then(res => res[0]);
+
+			const newUnits = getSettings ? (getSettings.units === 'us' ? 'uk' : 'us') : 'us';
+
+			await dbConnection`UPDATE hub_settings SET units = ${newUnits}, update_type = 'units', last_updated = ${Math.floor(DateTime.now().toSeconds())} WHERE guild_id = ${Bun.env.SERVER_ID}`;
+
+			interaction.deferUpdate();
 		}
 
 		if (interaction.isButton()) {
@@ -55,23 +96,6 @@ module.exports = {
 			if (buttonID == 'settings') {
 				const settingsModal = new ModalBuilder().setCustomId('settingsModal').setTitle('Stryder Hub Settings');
 
-				const locationSelect = new LabelBuilder()
-					.setLabel('Location')
-					.setStringSelectMenuComponent(
-						new StringSelectMenuBuilder()
-							.setCustomId('locationSelect')
-							.setPlaceholder('Select a location')
-							.addOptions(
-								new StringSelectMenuOptionBuilder().setLabel('Home').setValue('casa').setDescription('Mundelein, IL').setDefault(true),
-								new StringSelectMenuOptionBuilder().setLabel('Work').setValue('work').setDescription('Fox Lake, IL'),
-								new StringSelectMenuOptionBuilder().setLabel('Chicago').setValue('chicago').setDescription('Chicago, IL'),
-								new StringSelectMenuOptionBuilder().setLabel('Toast').setValue('toast').setDescription('Fargo, ND'),
-								new StringSelectMenuOptionBuilder().setLabel('New York').setValue('new_york').setDescription('New York, NY'),
-							)
-							.setMinValues(1)
-							.setMaxValues(1),
-					);
-
 				const unitSelect = new LabelBuilder()
 					.setLabel('Units')
 					.setStringSelectMenuComponent(
@@ -87,7 +111,6 @@ module.exports = {
 							.setMaxValues(1),
 					);
 
-				settingsModal.addLabelComponents(locationSelect);
 				settingsModal.addLabelComponents(unitSelect);
 
 				await interaction.showModal(settingsModal);
