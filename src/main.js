@@ -9,16 +9,20 @@ const { loadEvents } = require('./loadEvents.js');
 
 const client = new Client({ intents: [Guilds, GuildMembers, GuildMessages, GuildPresences] });
 
-process.on('unhandledRejection', err => {
-	console.log(chalk.red(`${chalk.bold('[BOT]')} Unhandled Rejection: ${err}`));
+process.on('unhandledRejection', reason => {
+	console.error(chalk.red.bold('[BOT] Unhandled Rejection:'));
+	console.error(reason);
 });
 
 process.on('uncaughtException', err => {
-	console.log(chalk.red(`${chalk.bold('[BOT]')} Unhandled Exception: ${err}`));
+	console.error(chalk.red.bold('[BOT] Unhandled Exception:'));
+	console.error(err);
 });
 
 process.on('uncaughtExceptionMonitor', (err, origin) => {
-	console.log(chalk.red(`${chalk.bold('[BOT]')} Uncaught Exception Monitor: ${err}, ${origin}`));
+	console.error(chalk.red.bold('[BOT] Uncaught Exception Monitor:'));
+	console.error(err);
+	console.error('Origin:', origin);
 });
 
 client
