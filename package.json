@@ -1,6 +1,6 @@
 {
 	"name": "stryderhub",
-	"version": "0.0.59",
+	"version": "0.0.60",
 	"description": "",
 	"main": "src/main.js",
 	"scripts": {
