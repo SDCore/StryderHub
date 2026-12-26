@@ -95,7 +95,7 @@ module.exports = {
 								item => item.setCustomId('set_weather_bestie').setLabel('Bestie'),
 							),
 
-							new OverflowMenuGroupBuilder().setLabel('Units').addComponents(item => item.setCustomId('toggle_units').setLabel('Toggle Units')),
+							new OverflowMenuGroupBuilder().addComponents(item => item.setCustomId('toggle_units').setLabel('Toggle Units')),
 						);
 
 						const headerSection = new SectionBuilder().addTextDisplayComponents(headerText).setOverflowMenuAccessory(overflowMenu);
@@ -124,12 +124,12 @@ module.exports = {
 							const forecastDataCollapsible = new CollapsibleBuilder({
 								items: [
 									{
-										label: '3-Day Forecast',
+										label: '5-Day Forecast',
 										description: 'Extended Hyperlocal Outlook',
 										components: [
 											{
 												type: ComponentType.TextDisplay,
-												content: `${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}`,
+												content: `${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}\n${forecastDay(4, weatherData, getUnits.temperature)}\n${forecastDay(5, weatherData, getUnits.temperature)}`,
 											},
 										],
 									},
