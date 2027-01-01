@@ -19,25 +19,21 @@
 		"name": "Valentine's Day",
 		"emote": "❤️"
 	},
-	"02-16": {
-		"name": "Presidents' Day",
-		"emote": "🇺🇸"
-	},
-	"02-17": {
+	"02-06": {
 		"name": "Lunar New Year",
 		"emote": "🧧"
 	},
-	"02-18": {
+	"02-10": {
 		"name": "Ash Wednesday",
 		"emote": "✝️"
+	},
+	"02-15": {
+		"name": "Presidents' Day",
+		"emote": "🇺🇸"
 	},
 	"02-23": {
 		"name": "Carpet and Smurf's Birthday",
 		"emote": "🎂"
-	},
-	"03-08": {
-		"name": "Daylight Savings",
-		"emote": "⏰"
 	},
 	"03-09": {
 		"name": "Mom's Birthday",
@@ -46,6 +42,10 @@
 	"03-12": {
 		"name": "Grandpa's Birthday",
 		"emote": "🎂"
+	},
+	"03-14": {
+		"name": "Daylight Savings",
+		"emote": "⏰"
 	},
 	"03-17": {
 		"name": "St. Patrick's Day",
@@ -59,19 +59,19 @@
 		"name": "April Fools' Day",
 		"emote": "🤡"
 	},
+	"03-28": {
+		"name": "Easter",
+		"emote": "🐰"
+	},
 	"04-04": {
 		"name": "Mrs. Sanchez's Birthday",
 		"emote": "🎂"
-	},
-	"04-05": {
-		"name": "Easter",
-		"emote": "🐰"
 	},
 	"05-05": {
 		"name": "Cinco de Mayo",
 		"emote": "🌮"
 	},
-	"05-10": {
+	"05-09": {
 		"name": "Mother's Day",
 		"emote": "💐"
 	},
@@ -87,7 +87,7 @@
 		"name": "Birthday",
 		"emote": "🎂"
 	},
-	"05-25": {
+	"05-31": {
 		"name": "Memorial Day",
 		"emote": "🇺🇸"
 	},
@@ -99,7 +99,7 @@
 		"name": "Mr. Sanchez's Birthday",
 		"emote": "🎂"
 	},
-	"06-21": {
+	"06-20": {
 		"name": "Father's Day",
 		"emote": "👔"
 	},
@@ -131,7 +131,7 @@
 		"name": "Mya's Birthday",
 		"emote": "🎂"
 	},
-	"09-07": {
+	"09-06": {
 		"name": "Labor Day",
 		"emote": "🏖️"
 	},
@@ -155,13 +155,13 @@
 		"name": "Halloween",
 		"emote": "🎃"
 	},
-	"11-01": {
-		"name": "Daylight Savings",
-		"emote": "⏰"
-	},
 	"11-03": {
 		"name": "Aspen's Birthday & Election Day",
 		"emote": "🎂 & 🗳️"
+	},
+	"11-07": {
+		"name": "Daylight Savings",
+		"emote": "⏰"
 	},
 	"11-10": {
 		"name": "Toast's Birthday",
@@ -171,11 +171,11 @@
 		"name": "Veterans Day",
 		"emote": "🇺🇸"
 	},
-	"11-26": {
+	"11-25": {
 		"name": "Thanksgiving",
 		"emote": "🦃"
 	},
-	"11-27": {
+	"11-26": {
 		"name": "Black Friday",
 		"emote": "🛍️"
 	},
