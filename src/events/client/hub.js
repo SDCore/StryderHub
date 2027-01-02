@@ -16,6 +16,7 @@ const {
 	CollapsibleBuilder,
 	OverflowMenuBuilder,
 	SeparatorSpacingSize,
+	CollapsibleItemBuilder,
 	OverflowMenuGroupBuilder,
 } = require('discord.js');
 
@@ -119,6 +120,19 @@ module.exports = {
 						hubContainer.addTextDisplayComponents(currentText);
 
 						hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
+
+						// const todoListCollapsible = new CollapsibleItemBuilder()
+						// 	.setLabel('ToDo List')
+						// 	.setDescription('Stuff ToDo')
+						// 	.addSectionComponents(
+						// 		new SectionBuilder()
+						// 			.addTextDisplayComponents(new TextDisplayBuilder().setContent('# Task List'))
+						// 			.setButtonAccessory(new ButtonBuilder().setCustomId('create_task_button').setEmoji(emotes.plus).setStyle(ButtonStyle.Success)),
+						// 	);
+
+						// const todoCollapsible = new CollapsibleBuilder().addItems(todoListCollapsible);
+
+						// hubContainer.addCollapsibleComponents(todoCollapsible);
 
 						const hourlyForecastCollapsible = new CollapsibleBuilder({
 							items: [
