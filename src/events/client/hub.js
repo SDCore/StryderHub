@@ -3,7 +3,7 @@ const axios = require('axios');
 const { DateTime } = require('luxon');
 const dbConnection = require('../../database.js');
 const { version } = require('../../../package.json');
-const { emoteFile, checkUnits, forecastDay, conditionText, updateTypeText, currentConditionEmote } = require('../../utils.js');
+const { emoteFile, checkUnits, forecastDay, conditionText, updateTypeText, hourlyForecast, currentConditionEmote } = require('../../utils.js');
 const {
 	ButtonStyle,
 	MessageFlags,
@@ -16,6 +16,7 @@ const {
 	CollapsibleBuilder,
 	OverflowMenuBuilder,
 	SeparatorSpacingSize,
+	CollapsibleItemBuilder,
 	OverflowMenuGroupBuilder,
 } = require('discord.js');
 
@@ -43,7 +44,7 @@ module.exports = {
 			let lat = locations[location].latitude;
 			let long = locations[location].longitude;
 
-			const weatherURL = axios.get(`https://api.pirateweather.net/forecast/${Bun.env.WEATHER_API_KEY}/${lat},${long}?units=${getSettings.units}&exclude=minutely,hourly,flags`);
+			const weatherURL = axios.get(`https://api.pirateweather.net/forecast/${Bun.env.WEATHER_API_KEY}/${lat},${long}?units=${getSettings.units}&exclude=minutely,flags`);
 			const geoURL = axios.get(`https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${long}&lang=en&limit=1&format=json&apiKey=${Bun.env.GEO_API_KEY}`);
 
 			await axios
@@ -118,58 +119,80 @@ module.exports = {
 
 						hubContainer.addTextDisplayComponents(currentText);
 
-						if (getSettings && getSettings.showforecast) {
-							hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
+						hubContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Small));
 
-							const forecastDataCollapsible = new CollapsibleBuilder({
-								items: [
-									{
-										label: '5-Day Forecast',
-										description: 'Extended Hyperlocal Outlook',
-										components: [
-											{
-												type: ComponentType.TextDisplay,
-												content: `${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}\n${forecastDay(4, weatherData, getUnits.temperature)}\n${forecastDay(5, weatherData, getUnits.temperature)}`,
-											},
-										],
-									},
-								],
-							});
+						// const todoListCollapsible = new CollapsibleItemBuilder()
+						// 	.setLabel('ToDo List')
+						// 	.setDescription('Stuff ToDo')
+						// 	.addSectionComponents(
+						// 		new SectionBuilder()
+						// 			.addTextDisplayComponents(new TextDisplayBuilder().setContent('# Task List'))
+						// 			.setButtonAccessory(new ButtonBuilder().setCustomId('create_task_button').setEmoji(emotes.plus).setStyle(ButtonStyle.Success)),
+						// 	);
 
-							hubContainer.addCollapsibleComponents(forecastDataCollapsible);
+						// const todoCollapsible = new CollapsibleBuilder().addItems(todoListCollapsible);
 
-							var forecastButtonEmote = emotes.buttonOn;
-						} else {
-							var forecastButtonEmote = emotes.buttonOff;
-						}
+						// hubContainer.addCollapsibleComponents(todoCollapsible);
 
-						if (getSettings && getSettings.showbotdata) {
-							const usage = parseInt(apiData['ratelimit-limit']) - parseInt(apiData['ratelimit-remaining']);
-							const usagePercent = ((usage / apiData['ratelimit-limit']) * 100).toFixed(2);
-							const unixTime = Math.floor(Date.now() / 1000);
-							const resetTime = Math.floor(parseInt(apiData['ratelimit-reset']) + unixTime);
+						const hourlyForecastCollapsible = new CollapsibleBuilder({
+							items: [
+								{
+									label: 'Hourly Forecast',
+									description: 'Detailed Hourly Outlook',
+									components: [
+										{
+											type: ComponentType.TextDisplay,
+											content: `${hourlyForecast(weatherData.hourly.data, weatherData, getUnits.temperature)}`,
+										},
+									],
+								},
+							],
+						});
 
-							const botDataCollapsible = new CollapsibleBuilder({
-								items: [
-									{
-										label: 'Service Data',
-										description: 'Bot Data & Weather API Usage',
-										components: [
-											{
-												type: ComponentType.TextDisplay,
-												content: `${emotes.listArrow} Current Usage: ${usage.toLocaleString()}/${parseInt(apiData['ratelimit-limit']).toLocaleString()} (${usagePercent}%)\n${emotes.listArrow} Usage Resets <t:${resetTime}:R>\n${emotes.listArrow} Bot Uptime: <t:${Math.floor(process.uptime() + unixTime)}:R>`,
-											},
-										],
-									},
-								],
-							});
+						hubContainer.addCollapsibleComponents(hourlyForecastCollapsible);
 
-							hubContainer.addCollapsibleComponents(botDataCollapsible);
+						const forecastDataCollapsible = new CollapsibleBuilder({
+							items: [
+								{
+									label: '5-Day Forecast',
+									description: 'Extended Hyperlocal Outlook',
+									components: [
+										{
+											type: ComponentType.TextDisplay,
+											content: `${forecastDay(1, weatherData, getUnits.temperature)}\n${forecastDay(2, weatherData, getUnits.temperature)}\n${forecastDay(3, weatherData, getUnits.temperature)}\n${forecastDay(4, weatherData, getUnits.temperature)}\n${forecastDay(5, weatherData, getUnits.temperature)}`,
+										},
+									],
+								},
+							],
+						});
 
-							var apiDataButtonEmote = emotes.buttonOn;
-						} else {
-							var apiDataButtonEmote = emotes.buttonOff;
-						}
+						hubContainer.addCollapsibleComponents(forecastDataCollapsible);
+
+						var forecastButtonEmote = emotes.buttonOn;
+
+						const usage = parseInt(apiData['ratelimit-limit']) - parseInt(apiData['ratelimit-remaining']);
+						const usagePercent = ((usage / apiData['ratelimit-limit']) * 100).toFixed(2);
+						const unixTime = Math.floor(Date.now() / 1000);
+						const resetTime = Math.floor(parseInt(apiData['ratelimit-reset']) + unixTime);
+
+						const botDataCollapsible = new CollapsibleBuilder({
+							items: [
+								{
+									label: 'Service Data',
+									description: 'Bot Data & Weather API Usage',
+									components: [
+										{
+											type: ComponentType.TextDisplay,
+											content: `${emotes.listArrow} Current Usage: ${usage.toLocaleString()}/${parseInt(apiData['ratelimit-limit']).toLocaleString()} (${usagePercent}%)\n${emotes.listArrow} Usage Resets <t:${resetTime}:R>\n${emotes.listArrow} Bot Uptime: <t:${Math.floor(process.uptime() + unixTime)}:R>`,
+										},
+									],
+								},
+							],
+						});
+
+						hubContainer.addCollapsibleComponents(botDataCollapsible);
+
+						var apiDataButtonEmote = emotes.buttonOn;
 
 						const alertContainer = new ContainerBuilder();
 

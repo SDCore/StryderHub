@@ -110,6 +110,21 @@ function updateTypeText(type) {
 	}
 }
 
+function hourlyForecast(hourly, weather, unit) {
+	const forecastText = hourly
+		.slice(1, 9)
+		.map(hour => {
+			const time = `<t:${hour.time}:t>`;
+			const condition = conditionText(hour.summary);
+			const temperature = `${hour.temperature.toFixed(1)}°${unit}`;
+			const precipProbability = (hour.precipProbability * 100).toFixed(1);
+			return `**${time} - ${condition}**\n-# 🌡️ ${temperature} (Feels Like: ${hour.apparentTemperature.toFixed(1)}°${unit})\n-# 🌧️ Chance of Precipitation: ${precipProbability}%`;
+		})
+		.join('\n\n');
+
+	return forecastText;
+}
+
 function currentConditionEmote(time, condition) {
 	if (time)
 		switch (condition) {
@@ -239,4 +254,4 @@ function currentConditionEmote(time, condition) {
 	}
 }
 
-module.exports = { emoteFile, checkUnits, forecastDay, conditionText, updateTypeText, currentConditionEmote };
+module.exports = { emoteFile, checkUnits, forecastDay, conditionText, updateTypeText, hourlyForecast, currentConditionEmote };
